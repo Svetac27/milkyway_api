@@ -2,8 +2,8 @@ import Config
 
 # Configure your database
 config :milkyway_api, MilkywayApi.Repo,
-  username: "monochrome",
-  password: "",
+  username: "postgres",
+  password: "postgres",
   hostname: "localhost",
   port: 5432,
   database: "milkyway_api_dev",

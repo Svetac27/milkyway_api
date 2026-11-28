@@ -1,10 +1,14 @@
 defmodule MilkywayApi.Repo.Migrations.AddActiveAndImageToProducts do
   use Ecto.Migration
 
-  def change do
+  def up do
     alter table(:products) do
-      add :active, :boolean, default: true
-      add :image, :text, null: true
+      add_if_not_exists :active, :boolean, default: true
+      add_if_not_exists :image, :text
     end
+  end
+
+  def down do
+    raise "Cannot safely reverse: these columns may have existed before this migration"
   end
 end
