@@ -9,7 +9,15 @@ defmodule MilkywayApi.CatalogTest do
     alias MilkywayApi.Accounts
     import MilkywayApi.CatalogFixtures
 
-    @invalid_attrs %{status: nil, description: nil, title: nil, location: nil, price: nil, active: nil, image: nil}
+    @invalid_attrs %{
+      status: nil,
+      description: nil,
+      title: nil,
+      location: nil,
+      price: nil,
+      active: nil,
+      image: nil
+    }
 
     test "list_products/0 returns all products" do
       product = product_fixture()

@@ -125,7 +125,7 @@ defmodule MilkywayApiWeb.ProductController do
        %Schema{
          type: :object,
          properties: @writable_properties,
-         required: [:title, :description, :price, :status, :location, :active, :image]
+         required: [:title, :description, :price, :active]
        }},
     responses: [
       created: {"Product created", "application/json", @product_response},
@@ -195,7 +195,16 @@ defmodule MilkywayApiWeb.ProductController do
          :ok <- require_seller(user),
          product <- Catalog.get_product!(id),
          :ok <- require_owner(user, product) do
-      attrs = Map.take(params, ["title", "description", "price", "status", "location", "active", "image"])
+      attrs =
+        Map.take(params, [
+          "title",
+          "description",
+          "price",
+          "status",
+          "location",
+          "active",
+          "image"
+        ])
 
       case Catalog.update_product(product, attrs) do
         {:ok, %Product{} = product} ->
