@@ -71,9 +71,9 @@ defmodule MilkywayApiWeb.Router do
     delete "/products/:id", ProductController, :delete
     get "/products/:id/members", ProductController, :members
 
-    get "/basket", BasketController, :index
-    post "/products/:id/basket", BasketController, :create
-    delete "/basket/:id", BasketController, :delete
+    get "/registration", RegistrationController, :index
+    post "/registration/:id", RegistrationController, :create
+    delete "/registration/:id", RegistrationController, :delete
   end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development

@@ -6,9 +6,9 @@ defmodule MilkywayApi.Orders do
   import Ecto.Query, warn: false
   alias MilkywayApi.Repo
 
-  alias MilkywayApi.Accounts.User
+  alias MilkywayApi.Accounts.Member
   alias MilkywayApi.Catalog.Product
-  alias MilkywayApi.Orders.BasketItem
+  alias MilkywayApi.Orders.RegistrationItem
   alias MilkywayApi.Orders.PurchaseRequest
 
   @doc """
@@ -109,18 +109,25 @@ defmodule MilkywayApi.Orders do
   Adds a product to a member basket.
   """
   def add_to_basket(attrs) do
-    %BasketItem{}
-    |> BasketItem.changeset(attrs)
+    %RegistrationItem{}
+    |> RegistrationItem.changeset(attrs)
     |> Repo.insert()
+    |> case do
+      {:ok, registration_item} ->
+        {:ok, Repo.preload(registration_item, [:product, :member])}
+
+      {:error, changeset} ->
+        {:error, changeset}
+    end
   end
 
   @doc """
   Returns member basket items with products preloaded.
   """
   def list_registrator_for_member(member_id) do
-    BasketItem
-    |> where([basket_item], basket_item.member_id == ^member_id)
-    |> preload([:product])
+    RegistrationItem
+    |> where([registration_item], registration_item.member_id == ^member_id)
+    |> preload([:product, :member])
     |> Repo.all()
   end
 
@@ -128,8 +135,8 @@ defmodule MilkywayApi.Orders do
   Returns all basket items with their products preloaded.
   """
   def list_registrator do
-    BasketItem
-    |> preload([:product])
+    RegistrationItem
+    |> preload([:product, :member])
     |> Repo.all()
   end
 
@@ -137,9 +144,11 @@ defmodule MilkywayApi.Orders do
   Returns members who added a product to basket.
   """
   def list_members_for_product(product_id) do
-    User
-    |> join(:inner, [user], basket_item in BasketItem, on: basket_item.member_id == user.id)
-    |> where([_user, basket_item], basket_item.product_id == ^product_id)
+    Member
+    |> join(:inner, [member], registration_item in RegistrationItem,
+      on: registration_item.member_id == member.id
+    )
+    |> where([_member, registration_item], registration_item.product_id == ^product_id)
     |> distinct(true)
     |> Repo.all()
   end
@@ -149,10 +158,10 @@ defmodule MilkywayApi.Orders do
   """
   def list_basket_products_for_member(member_id) do
     Product
-    |> join(:inner, [product], basket_item in BasketItem,
-      on: basket_item.product_id == product.id
+    |> join(:inner, [product], registration_item in RegistrationItem,
+      on: registration_item.product_id == product.id
     )
-    |> where([_product, basket_item], basket_item.member_id == ^member_id)
+    |> where([_product, registration_item], registration_item.member_id == ^member_id)
     |> Repo.all()
   end
 
@@ -161,19 +170,19 @@ defmodule MilkywayApi.Orders do
 
   Raises `Ecto.NoResultsError` if the basket item does not exist.
   """
-  def get_basket_item!(id), do: Repo.get!(BasketItem, id)
+  def get_registration_item!(id), do: Repo.get!(RegistrationItem, id)
 
   @doc """
   Gets a single basket item.
 
   Returns nil if the basket item does not exist.
   """
-  def get_basket_item(id), do: Repo.get(BasketItem, id)
+  def get_registration_item(id), do: Repo.get(RegistrationItem, id)
 
   @doc """
   Deletes a basket item.
   """
-  def delete_basket_item(%BasketItem{} = basket_item) do
-    Repo.delete(basket_item)
+  def delete_registration_item(%RegistrationItem{} = registration_item) do
+    Repo.delete(registration_item)
   end
 end

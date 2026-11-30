@@ -59,7 +59,10 @@ defmodule MilkywayApiWeb.RegistrationControllerTest do
         |> get("/api/registration")
 
       assert %{"data" => products} = json_response(conn, 200)
-      assert Enum.any?(products, fn registration_product -> registration_product["id"] == product.id end)
+
+      assert Enum.any?(products, fn registration_product ->
+               registration_product["id"] == product.id
+             end)
     end
 
     test "admin can list all registration items", %{conn: conn} do

@@ -43,12 +43,16 @@ defmodule MilkywayApiWeb.ProductController do
   @writable_fields [:title, :description, :price, :status, :location, :active, :image]
   @writable_properties Map.take(@product_properties, @writable_fields)
 
-  @user_schema %Schema{
+  @member_schema %Schema{
     type: :object,
     properties: %{
       id: %Schema{type: :integer},
-      email: %Schema{type: :string},
-      role: %Schema{type: :string},
+      active: %Schema{type: :boolean},
+      avatar: %Schema{type: :string, nullable: true},
+      name: %Schema{type: :string, nullable: true},
+      middle_name: %Schema{type: :string, nullable: true},
+      last_name: %Schema{type: :string, nullable: true},
+      email: %Schema{type: :string, nullable: true},
       inserted_at: %Schema{type: :string, format: :"date-time"},
       updated_at: %Schema{type: :string, format: :"date-time"}
     }
@@ -56,7 +60,7 @@ defmodule MilkywayApiWeb.ProductController do
 
   @members_response %Schema{
     type: :object,
-    properties: %{data: %Schema{type: :array, items: @user_schema}}
+    properties: %{data: %Schema{type: :array, items: @member_schema}}
   }
 
   @error_schema %Schema{
@@ -281,7 +285,7 @@ defmodule MilkywayApiWeb.ProductController do
          :ok <- require_owner(user, product) do
       members = Orders.list_members_for_product(product.id)
 
-      json(conn, %{data: Enum.map(members, &serialize_user/1)})
+      json(conn, %{data: Enum.map(members, &serialize_member/1)})
     else
       {:error, status, message} ->
         conn
@@ -308,13 +312,17 @@ defmodule MilkywayApiWeb.ProductController do
     end
   end
 
-  defp serialize_user(user) do
+  defp serialize_member(member) do
     %{
-      id: user.id,
-      email: user.email,
-      role: user.role,
-      inserted_at: user.inserted_at,
-      updated_at: user.updated_at
+      id: member.id,
+      active: member.active,
+      avatar: member.avatar,
+      name: member.name,
+      middle_name: member.middle_name,
+      last_name: member.last_name,
+      email: member.email,
+      inserted_at: member.inserted_at,
+      updated_at: member.updated_at
     }
   end
 

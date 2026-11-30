@@ -12,6 +12,7 @@ defmodule MilkywayApi.Application do
       MilkywayApi.Repo,
       {DNSCluster, query: Application.get_env(:milkyway_api, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: MilkywayApi.PubSub},
+      {Oban, Application.fetch_env!(:milkyway_api, Oban)},
       # Start a worker by calling: MilkywayApi.Worker.start_link(arg)
       # {MilkywayApi.Worker, arg},
       # Start to serve requests, typically the last entry

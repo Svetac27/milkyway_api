@@ -7,7 +7,7 @@ defmodule MilkywayApi.Repo.Migrations.SetMemberIdSequence do
       "DELETE FROM members WHERE id < 20000000",
       "SELECT 1"
     )
-    
+
     # Set the sequence to start at 20000001
     # This ensures the next auto-generated ID will be 20000001
     execute(

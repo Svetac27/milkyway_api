@@ -230,7 +230,7 @@ defmodule MilkywayApiWeb.MembersController do
 
   defp build_list_opts(params) do
     opts = []
-    
+
     if order = params["order"] do
       Keyword.put(opts, :order, order)
     else

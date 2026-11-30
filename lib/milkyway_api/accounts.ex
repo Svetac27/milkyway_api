@@ -27,7 +27,7 @@ defmodule MilkywayApi.Accounts do
 
   @doc """
   Returns the list of members, optionally sorted by a field.
-  
+
   The order parameter can be:
   - "name" - sort by name (ascending)
   - "-name" - sort by name (descending)
@@ -35,26 +35,28 @@ defmodule MilkywayApi.Accounts do
   """
   def list_members(opts \\ []) do
     order = Keyword.get(opts, :order)
-    
+
     query =
       case order do
         nil -> Member
         order_str -> apply_order(Member, order_str)
       end
-    
+
     Repo.all(query)
   end
-  
+
   defp apply_order(query, order_str) do
     case String.split(order_str, "-", parts: 2) do
       [field_str] ->
         # Ascending order
         field = String.to_atom(field_str)
         from(m in query, order_by: [asc: field(m, ^field)])
+
       [_, field_str] ->
         # Descending order (starts with -)
         field = String.to_atom(field_str)
         from(m in query, order_by: [desc: field(m, ^field)])
+
       _ ->
         query
     end
@@ -80,7 +82,7 @@ defmodule MilkywayApi.Accounts do
   """
   def create_member(attrs) do
     next_id = get_next_member_id()
-    
+
     %Member{}
     |> Ecto.Changeset.change(id: next_id)
     |> Member.changeset(attrs)

@@ -90,7 +90,9 @@ defmodule MilkywayApi.OrdersTest do
       assert {:error, %Ecto.Changeset{}} =
                Orders.add_to_basket(%{
                  product_id: basket_item.product_id,
-                 member_id: basket_item.member_id
+                 member_id: basket_item.member_id,
+                 type: basket_item.type,
+                 closed: basket_item.closed
                })
     end
 
@@ -99,7 +101,12 @@ defmodule MilkywayApi.OrdersTest do
       product = product_fixture()
 
       assert {:ok, _basket_item} =
-               Orders.add_to_basket(%{product_id: product.id, member_id: member.id})
+               Orders.add_to_basket(%{
+                 product_id: product.id,
+                 member_id: member.id,
+                 type: "some type",
+                 closed: false
+               })
 
       products = Orders.list_basket_products_for_member(member.id)
       assert Enum.any?(products, fn basket_product -> basket_product.id == product.id end)
@@ -110,7 +117,12 @@ defmodule MilkywayApi.OrdersTest do
       product = product_fixture()
 
       assert {:ok, _basket_item} =
-               Orders.add_to_basket(%{product_id: product.id, member_id: member.id})
+               Orders.add_to_basket(%{
+                 product_id: product.id,
+                 member_id: member.id,
+                 type: "some type",
+                 closed: false
+               })
 
       members = Orders.list_members_for_product(product.id)
       assert Enum.any?(members, fn basket_member -> basket_member.id == member.id end)
