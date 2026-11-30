@@ -82,6 +82,14 @@ defmodule MilkywayApiWeb.MembersController do
   operation(:index,
     summary: "List members",
     security: @security,
+    parameters: [
+      order: [
+        in: :query,
+        type: :string,
+        required: false,
+        description: "Sort by field (e.g., 'name' for ascending, '-name' for descending)"
+      ]
+    ],
     responses: [
       ok:
         {"Member list", "application/json",
@@ -151,8 +159,9 @@ defmodule MilkywayApiWeb.MembersController do
     ]
   )
 
-  def index(conn, _params) do
-    json(conn, %{data: Accounts.list_members()})
+  def index(conn, params) do
+    opts = build_list_opts(params)
+    json(conn, %{data: Accounts.list_members(opts)})
   end
 
   def show(conn, %{"id" => id}) do
@@ -217,5 +226,15 @@ defmodule MilkywayApiWeb.MembersController do
     conn
     |> put_status(:unprocessable_entity)
     |> json(%{error: "validation_failed", details: errors})
+  end
+
+  defp build_list_opts(params) do
+    opts = []
+    
+    if order = params["order"] do
+      Keyword.put(opts, :order, order)
+    else
+      opts
+    end
   end
 end

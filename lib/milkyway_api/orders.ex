@@ -117,7 +117,7 @@ defmodule MilkywayApi.Orders do
   @doc """
   Returns buyer basket items with products preloaded.
   """
-  def list_basket_items_for_buyer(buyer_id) do
+  def list_registrator_for_buyer(buyer_id) do
     BasketItem
     |> where([basket_item], basket_item.buyer_id == ^buyer_id)
     |> preload([:product])
@@ -127,7 +127,7 @@ defmodule MilkywayApi.Orders do
   @doc """
   Returns all basket items with their products preloaded.
   """
-  def list_basket_items do
+  def list_registrator do
     BasketItem
     |> preload([:product])
     |> Repo.all()

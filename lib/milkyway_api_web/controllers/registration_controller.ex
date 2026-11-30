@@ -1,4 +1,4 @@
-defmodule MilkywayApiWeb.BasketController do
+defmodule MilkywayApiWeb.RegistrationController do
   use MilkywayApiWeb, :controller
 
   alias MilkywayApi.Catalog
@@ -9,16 +9,16 @@ defmodule MilkywayApiWeb.BasketController do
 
     with {:ok, user} <- require_auth(user),
          :ok <- require_buyer(user) do
-      basket =
+      registration =
         if user.role == "admin" do
-          Enum.map(Orders.list_basket_items(), fn item ->
+          Enum.map(Orders.list_registrator(), fn item ->
             %{id: item.id, buyer_id: item.buyer_id, product: item.product}
           end)
         else
-          Orders.list_basket_products_for_buyer(user.id)
+          Orders.list_registration_products_for_buyer(user.id)
         end
 
-      json(conn, %{data: basket})
+      json(conn, %{data: registration})
     else
       {:error, status, message} ->
         conn |> put_status(status) |> json(%{error: message})
@@ -32,8 +32,8 @@ defmodule MilkywayApiWeb.BasketController do
          :ok <- require_buyer(user),
          product <- Catalog.get_product!(product_id),
          :ok <- forbid_owner(user, product.seller_id) do
-      case Orders.add_to_basket(%{buyer_id: user.id, product_id: product.id}) do
-        {:ok, _basket_item} ->
+      case Orders.add_to_registration(%{buyer_id: user.id, product_id: product.id}) do
+        {:ok, _registration_item} ->
           conn
           |> put_status(:created)
           |> json(%{data: product})
@@ -54,10 +54,10 @@ defmodule MilkywayApiWeb.BasketController do
 
     with {:ok, user} <- require_auth(user),
          :ok <- require_buyer(user),
-         basket_item <- Orders.get_basket_item(id),
-         :ok <- verify_not_nil(basket_item),
-         :ok <- require_owner(user, basket_item.buyer_id) do
-      Orders.delete_basket_item(basket_item)
+         registration_item <- Orders.get_registration_item(id),
+         :ok <- verify_not_nil(registration_item),
+         :ok <- require_owner(user, registration_item.buyer_id) do
+      Orders.delete_registration_item(registration_item)
       send_resp(conn, :no_content, "")
     else
       {:error, status, message} ->

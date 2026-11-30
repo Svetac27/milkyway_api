@@ -79,7 +79,7 @@ defmodule MilkywayApi.OrdersTest do
     end
   end
 
-  describe "basket_items" do
+  describe "registrator" do
     import MilkywayApi.AccountsFixtures
     import MilkywayApi.CatalogFixtures
     import MilkywayApi.OrdersFixtures
