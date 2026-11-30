@@ -2333,11 +2333,11 @@
         "tags": ["Products"]
       }
     },
-    "/api/products/{id}/buyers": {
+    "/api/products/{id}/members": {
       "get": {
         "callbacks": {},
         "description": "Get list of users who have this product in their basket. Only the product owner or admin can view.",
-        "operationId": "MilkywayApiWeb.ProductController.buyers",
+        "operationId": "MilkywayApiWeb.ProductController.members",
         "parameters": [
           {
             "description": "Product ID",
@@ -2403,7 +2403,7 @@
                 }
               }
             },
-            "description": "Buyers list"
+            "description": "Members list"
           },
           "401": {
             "content": {
@@ -2468,7 +2468,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "List product buyers",
+        "summary": "List product members",
         "tags": ["Products"]
       }
     }

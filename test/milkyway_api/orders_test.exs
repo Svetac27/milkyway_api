@@ -23,14 +23,14 @@ defmodule MilkywayApi.OrdersTest do
     end
 
     test "create_purchase_request/1 with valid data creates a purchase_request" do
-      buyer = user_fixture(%{role: "buyer"})
+      member = user_fixture(%{role: "member"})
       product = product_fixture()
 
       valid_attrs = %{
         message: "some message",
         status: "pending",
         product_id: product.id,
-        buyer_id: buyer.id
+        member_id: member.id
       }
 
       assert {:ok, %PurchaseRequest{} = purchase_request} =
@@ -90,30 +90,30 @@ defmodule MilkywayApi.OrdersTest do
       assert {:error, %Ecto.Changeset{}} =
                Orders.add_to_basket(%{
                  product_id: basket_item.product_id,
-                 buyer_id: basket_item.buyer_id
+                 member_id: basket_item.member_id
                })
     end
 
-    test "list_basket_products_for_buyer/1 returns buyer selected products" do
-      buyer = user_fixture(%{role: "buyer"})
+    test "list_basket_products_for_member/1 returns member selected products" do
+      member = user_fixture(%{role: "member"})
       product = product_fixture()
 
       assert {:ok, _basket_item} =
-               Orders.add_to_basket(%{product_id: product.id, buyer_id: buyer.id})
+               Orders.add_to_basket(%{product_id: product.id, member_id: member.id})
 
-      products = Orders.list_basket_products_for_buyer(buyer.id)
+      products = Orders.list_basket_products_for_member(member.id)
       assert Enum.any?(products, fn basket_product -> basket_product.id == product.id end)
     end
 
-    test "list_buyers_for_product/1 returns buyers for product" do
-      buyer = user_fixture(%{role: "buyer"})
+    test "list_members_for_product/1 returns members for product" do
+      member = user_fixture(%{role: "member"})
       product = product_fixture()
 
       assert {:ok, _basket_item} =
-               Orders.add_to_basket(%{product_id: product.id, buyer_id: buyer.id})
+               Orders.add_to_basket(%{product_id: product.id, member_id: member.id})
 
-      buyers = Orders.list_buyers_for_product(product.id)
-      assert Enum.any?(buyers, fn basket_buyer -> basket_buyer.id == buyer.id end)
+      members = Orders.list_members_for_product(product.id)
+      assert Enum.any?(members, fn basket_member -> basket_member.id == member.id end)
     end
   end
 end

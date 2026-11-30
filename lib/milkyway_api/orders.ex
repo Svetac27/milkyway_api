@@ -106,7 +106,7 @@ defmodule MilkywayApi.Orders do
   end
 
   @doc """
-  Adds a product to a buyer basket.
+  Adds a product to a member basket.
   """
   def add_to_basket(attrs) do
     %BasketItem{}
@@ -115,11 +115,11 @@ defmodule MilkywayApi.Orders do
   end
 
   @doc """
-  Returns buyer basket items with products preloaded.
+  Returns member basket items with products preloaded.
   """
-  def list_registrator_for_buyer(buyer_id) do
+  def list_registrator_for_member(member_id) do
     BasketItem
-    |> where([basket_item], basket_item.buyer_id == ^buyer_id)
+    |> where([basket_item], basket_item.member_id == ^member_id)
     |> preload([:product])
     |> Repo.all()
   end
@@ -134,25 +134,25 @@ defmodule MilkywayApi.Orders do
   end
 
   @doc """
-  Returns buyers who added a product to basket.
+  Returns members who added a product to basket.
   """
-  def list_buyers_for_product(product_id) do
+  def list_members_for_product(product_id) do
     User
-    |> join(:inner, [user], basket_item in BasketItem, on: basket_item.buyer_id == user.id)
+    |> join(:inner, [user], basket_item in BasketItem, on: basket_item.member_id == user.id)
     |> where([_user, basket_item], basket_item.product_id == ^product_id)
     |> distinct(true)
     |> Repo.all()
   end
 
   @doc """
-  Returns products in buyer basket.
+  Returns products in member basket.
   """
-  def list_basket_products_for_buyer(buyer_id) do
+  def list_basket_products_for_member(member_id) do
     Product
     |> join(:inner, [product], basket_item in BasketItem,
       on: basket_item.product_id == product.id
     )
-    |> where([_product, basket_item], basket_item.buyer_id == ^buyer_id)
+    |> where([_product, basket_item], basket_item.member_id == ^member_id)
     |> Repo.all()
   end
 

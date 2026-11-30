@@ -10,7 +10,7 @@ defmodule MilkywayApiWeb.ApiSpecTest do
     assert spec["paths"]["/api/categories"]["get"]["summary"] == "List categories"
     assert spec["paths"]["/api/groups"]["get"]["summary"] == "List groups"
     assert spec["paths"]["/api/products"]["get"]["summary"] == "List products"
-    assert spec["paths"]["/api/products/{id}/buyers"]["get"]["summary"] == "List product buyers"
+    assert spec["paths"]["/api/products/{id}/members"]["get"]["summary"] == "List product members"
 
     for path <- ["/api/categories", "/api/genders", "/api/groups"] do
       assert %{"type" => "string", "nullable" => true} =
@@ -75,13 +75,13 @@ defmodule MilkywayApiWeb.ApiSpecTest do
     assert spec["paths"]["/api/products/{id}"]["get"]["summary"] == "Get product details"
     assert spec["paths"]["/api/products/{id}"]["patch"]["summary"] == "Update product"
     assert spec["paths"]["/api/products/{id}"]["delete"]["summary"] == "Delete product"
-    assert spec["paths"]["/api/products/{id}/buyers"]["get"]["summary"] == "List product buyers"
+    assert spec["paths"]["/api/products/{id}/members"]["get"]["summary"] == "List product members"
 
     # Product endpoints require authentication for write operations
     assert spec["paths"]["/api/products"]["post"]["security"] == [%{"bearerAuth" => []}]
     assert spec["paths"]["/api/products/{id}"]["patch"]["security"] == [%{"bearerAuth" => []}]
     assert spec["paths"]["/api/products/{id}"]["delete"]["security"] == [%{"bearerAuth" => []}]
-    assert spec["paths"]["/api/products/{id}/buyers"]["security"] == [%{"bearerAuth" => []}]
+    assert spec["paths"]["/api/products/{id}/members"]["security"] == [%{"bearerAuth" => []}]
 
     # Product POST request body validation
     assert get_in(spec, [

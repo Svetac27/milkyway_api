@@ -8,14 +8,14 @@ defmodule MilkywayApiWeb.RegistrationController do
     user = conn.assigns[:current_user]
 
     with {:ok, user} <- require_auth(user),
-         :ok <- require_buyer(user) do
+         :ok <- require_member(user) do
       registration =
         if user.role == "admin" do
           Enum.map(Orders.list_registrator(), fn item ->
-            %{id: item.id, buyer_id: item.buyer_id, product: item.product}
+            %{id: item.id, member_id: item.member_id, product: item.product}
           end)
         else
-          Orders.list_registration_products_for_buyer(user.id)
+          Orders.list_registration_products_for_member(user.id)
         end
 
       json(conn, %{data: registration})
@@ -29,10 +29,10 @@ defmodule MilkywayApiWeb.RegistrationController do
     user = conn.assigns[:current_user]
 
     with {:ok, user} <- require_auth(user),
-         :ok <- require_buyer(user),
+         :ok <- require_member(user),
          product <- Catalog.get_product!(product_id),
          :ok <- forbid_owner(user, product.seller_id) do
-      case Orders.add_to_registration(%{buyer_id: user.id, product_id: product.id}) do
+      case Orders.add_to_registration(%{member_id: user.id, product_id: product.id}) do
         {:ok, _registration_item} ->
           conn
           |> put_status(:created)
@@ -53,10 +53,10 @@ defmodule MilkywayApiWeb.RegistrationController do
     user = conn.assigns[:current_user]
 
     with {:ok, user} <- require_auth(user),
-         :ok <- require_buyer(user),
+         :ok <- require_member(user),
          registration_item <- Orders.get_registration_item(id),
          :ok <- verify_not_nil(registration_item),
-         :ok <- require_owner(user, registration_item.buyer_id) do
+         :ok <- require_owner(user, registration_item.member_id) do
       Orders.delete_registration_item(registration_item)
       send_resp(conn, :no_content, "")
     else
@@ -68,8 +68,8 @@ defmodule MilkywayApiWeb.RegistrationController do
   defp require_auth(nil), do: {:error, :unauthorized, "unauthorized"}
   defp require_auth(user), do: {:ok, user}
 
-  defp require_buyer(%{role: role}) when role in ["buyer", "admin"], do: :ok
-  defp require_buyer(_), do: {:error, :forbidden, "buyer_only"}
+  defp require_member(%{role: role}) when role in ["member", "admin"], do: :ok
+  defp require_member(_), do: {:error, :forbidden, "member_only"}
 
   defp forbid_owner(%{role: "admin"}, _seller_id), do: :ok
 

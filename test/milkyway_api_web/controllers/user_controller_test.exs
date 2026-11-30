@@ -115,7 +115,7 @@ defmodule MilkywayApiWeb.UserControllerTest do
     test "updates user", %{conn: conn} do
       user = create_user!()
       admin = create_user!("admin")
-      params = %{"email" => unique_email(), "password" => "password123", "role" => "buyer"}
+      params = %{"email" => unique_email(), "password" => "password123", "role" => "member"}
 
       conn =
         conn
@@ -126,7 +126,7 @@ defmodule MilkywayApiWeb.UserControllerTest do
 
       assert updated_user["id"] == user.id
       assert updated_user["email"] == params["email"]
-      assert updated_user["role"] == "buyer"
+      assert updated_user["role"] == "member"
       refute Map.has_key?(updated_user, "hashed_password")
     end
   end
@@ -154,11 +154,11 @@ defmodule MilkywayApiWeb.UserControllerTest do
 
   describe "admin authorization" do
     test "requires an admin to list users", %{conn: conn} do
-      buyer = create_user!("buyer")
+      member = create_user!("member")
 
       conn =
         conn
-        |> put_user_auth(buyer)
+        |> put_user_auth(member)
         |> get("/api/users")
 
       assert %{"error" => "admin_only"} = json_response(conn, 403)
@@ -224,7 +224,7 @@ defmodule MilkywayApiWeb.UserControllerTest do
         Repo.insert!(%User{
           email: unique_email(),
           hashed_password: "not-a-bcrypt-hash",
-          role: "buyer"
+          role: "member"
         })
 
       conn =

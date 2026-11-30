@@ -69,7 +69,7 @@ defmodule MilkywayApiWeb.Router do
     post "/products", ProductController, :create
     patch "/products/:id", ProductController, :update
     delete "/products/:id", ProductController, :delete
-    get "/products/:id/buyers", ProductController, :buyers
+    get "/products/:id/members", ProductController, :members
 
     get "/basket", BasketController, :index
     post "/products/:id/basket", BasketController, :create

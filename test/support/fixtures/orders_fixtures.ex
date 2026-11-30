@@ -8,7 +8,7 @@ defmodule MilkywayApi.OrdersFixtures do
   Generate a purchase_request.
   """
   def purchase_request_fixture(attrs \\ %{}) do
-    buyer = MilkywayApi.AccountsFixtures.user_fixture(%{role: "buyer"})
+    member = MilkywayApi.AccountsFixtures.user_fixture(%{role: "member"})
     product = MilkywayApi.CatalogFixtures.product_fixture()
 
     {:ok, purchase_request} =
@@ -17,7 +17,7 @@ defmodule MilkywayApi.OrdersFixtures do
         message: "some message",
         status: "pending",
         product_id: product.id,
-        buyer_id: buyer.id
+        member_id: member.id
       })
       |> MilkywayApi.Orders.create_purchase_request()
 
@@ -28,12 +28,12 @@ defmodule MilkywayApi.OrdersFixtures do
   Generate a basket item.
   """
   def basket_item_fixture(attrs \\ %{}) do
-    buyer = MilkywayApi.AccountsFixtures.user_fixture(%{role: "buyer"})
+    member = MilkywayApi.AccountsFixtures.user_fixture(%{role: "member"})
     product = MilkywayApi.CatalogFixtures.product_fixture()
 
     {:ok, basket_item} =
       attrs
-      |> Enum.into(%{product_id: product.id, buyer_id: buyer.id})
+      |> Enum.into(%{product_id: product.id, member_id: member.id})
       |> MilkywayApi.Orders.add_to_basket()
 
     basket_item

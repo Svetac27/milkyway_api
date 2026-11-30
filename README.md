@@ -37,7 +37,7 @@ use a separately generated secret before deploying anywhere accessible to others
 
 ### Bootstrap the first admin
 
-Public registration supports `buyer` and `seller` roles, but cannot grant `admin`.
+Public registration supports `member` and `seller` roles, but cannot grant `admin`.
 Create a regular account, then promote it once through the local database:
 
 ```bash
@@ -152,7 +152,7 @@ Base URL: `http://localhost:4400/api`
   curl -X PATCH http://localhost:4400/api/users/1 \
   	-H "content-type: application/json" \
     -H "Authorization: Bearer ADMIN_TOKEN" \
-  	-d '{"email":"alice.new@example.com","password":"password123","role":"buyer"}'
+  	-d '{"email":"alice.new@example.com","password":"password123","role":"member"}'
   ```
 
 - Delete user
@@ -164,7 +164,7 @@ Base URL: `http://localhost:4400/api`
 
 Notes:
 
-- Public registration can create `buyer` and `seller` accounts. Only admins can list,
+- Public registration can create `member` and `seller` accounts. Only admins can list,
   view, update, or delete users, or create another admin.
 - Successful create returns `201` with user data.
 - Successful delete returns `204` with empty body.
@@ -219,7 +219,7 @@ Log in at `POST /api/login` and use the returned token on protected routes.
 Notes:
 
 - Admins can create products and update/delete products regardless of seller ownership.
-- `GET /api/basket` returns all basket entries to admins, including each buyer ID.
+- `GET /api/basket` returns all basket entries to admins, including each member ID.
   Admins can also delete any basket entry.
 - Allowed product `status` values: `active`, `reserved`, `sold`, `hidden`.
 - Missing or invalid auth for protected routes returns `401`.
@@ -235,10 +235,10 @@ curl -X POST http://localhost:4400/api/users \
   -H "content-type: application/json" \
   -d '{"email":"seller.e2e@example.com","password":"password123","role":"seller"}'
 
-# 2) Create buyer
+# 2) Create member
 curl -X POST http://localhost:4400/api/users \
   -H "content-type: application/json" \
-  -d '{"email":"buyer.e2e@example.com","password":"password123","role":"buyer"}'
+  -d '{"email":"member.e2e@example.com","password":"password123","role":"member"}'
 
 # 3) Log in as seller and copy the returned token
 curl -X POST http://localhost:4400/api/login \

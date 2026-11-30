@@ -46,22 +46,22 @@ defmodule MilkywayApiWeb.ProductAdminTest do
     assert seller_id == admin.id
   end
 
-  test "admin can list buyers for any seller's product", %{conn: conn} do
+  test "admin can list members for any seller's product", %{conn: conn} do
     admin = create_user!("admin")
     seller = create_user!("seller")
-    buyer = create_user!("buyer")
+    member = create_user!("member")
     product = create_product!(seller.id)
 
     assert {:ok, _basket_item} =
-             Orders.add_to_basket(%{buyer_id: buyer.id, product_id: product.id})
+             Orders.add_to_basket(%{member_id: member.id, product_id: product.id})
 
     conn =
       conn
       |> put_user_auth(admin)
-      |> get("/api/products/#{product.id}/buyers")
+      |> get("/api/products/#{product.id}/members")
 
-    assert %{"data" => buyers} = json_response(conn, 200)
-    assert Enum.any?(buyers, &(&1["id"] == buyer.id))
+    assert %{"data" => members} = json_response(conn, 200)
+    assert Enum.any?(members, &(&1["id"] == member.id))
   end
 
   defp create_user!(role) do

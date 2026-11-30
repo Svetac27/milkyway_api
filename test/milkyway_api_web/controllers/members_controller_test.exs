@@ -171,7 +171,7 @@ defmodule MilkywayApiWeb.MembersControllerTest do
 
   test "write operations require an admin", %{conn: conn} do
     member = Repo.insert!(%Member{name: "Example"})
-    buyer = user_fixture()
+    member = user_fixture()
 
     for {method, path, body} <- [
           {:post, "/api/members", member_attrs()},
@@ -183,7 +183,7 @@ defmodule MilkywayApiWeb.MembersControllerTest do
 
       assert %{"error" => "admin_only"} =
                build_conn()
-               |> put_user_auth(buyer)
+               |> put_user_auth(member)
                |> dispatch(@endpoint, method, path, body)
                |> json_response(403)
     end

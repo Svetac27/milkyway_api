@@ -5,7 +5,7 @@ defmodule MilkywayApi.Repo.Migrations.CreateUsers do
     create table(:users) do
       add :email, :string, null: false
       add :hashed_password, :string, null: false
-      add :role, :string, null: false, default: "buyer"
+      add :role, :string, null: false, default: "member"
       timestamps()
     end
 

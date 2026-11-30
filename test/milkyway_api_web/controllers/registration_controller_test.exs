@@ -6,14 +6,14 @@ defmodule MilkywayApiWeb.RegistrationControllerTest do
   alias MilkywayApi.Orders
 
   describe "registration" do
-    test "buyer can add product to registration", %{conn: conn} do
-      buyer = create_user!("buyer")
+    test "member can add product to registration", %{conn: conn} do
+      member = create_user!("member")
       seller = create_user!("seller")
       product = create_product!(seller.id)
 
       conn =
         conn
-        |> put_user_auth(buyer)
+        |> put_user_auth(member)
         |> post("/api/products/#{product.id}/registration")
 
       assert %{"data" => returned_product} = json_response(conn, 201)
@@ -29,7 +29,7 @@ defmodule MilkywayApiWeb.RegistrationControllerTest do
         |> put_user_auth(seller)
         |> post("/api/products/#{product.id}/registration")
 
-      assert %{"error" => "buyer_only"} = json_response(conn, 403)
+      assert %{"error" => "member_only"} = json_response(conn, 403)
     end
 
     test "admin can add any product to a registration", %{conn: conn} do
@@ -45,17 +45,17 @@ defmodule MilkywayApiWeb.RegistrationControllerTest do
       assert returned_product["id"] == product.id
     end
 
-    test "buyer can list own registration products", %{conn: conn} do
-      buyer = create_user!("buyer")
+    test "member can list own registration products", %{conn: conn} do
+      member = create_user!("member")
       seller = create_user!("seller")
       product = create_product!(seller.id)
 
       assert {:ok, _registration_item} =
-               Orders.add_to_registration(%{buyer_id: buyer.id, product_id: product.id})
+               Orders.add_to_registration(%{member_id: member.id, product_id: product.id})
 
       conn =
         conn
-        |> put_user_auth(buyer)
+        |> put_user_auth(member)
         |> get("/api/registration")
 
       assert %{"data" => products} = json_response(conn, 200)
@@ -64,12 +64,12 @@ defmodule MilkywayApiWeb.RegistrationControllerTest do
 
     test "admin can list all registration items", %{conn: conn} do
       admin = create_user!("admin")
-      buyer = create_user!("buyer")
+      member = create_user!("member")
       seller = create_user!("seller")
       product = create_product!(seller.id)
 
       assert {:ok, registration_item} =
-               Orders.add_to_registration(%{buyer_id: buyer.id, product_id: product.id})
+               Orders.add_to_registration(%{member_id: member.id, product_id: product.id})
 
       conn =
         conn
@@ -79,40 +79,40 @@ defmodule MilkywayApiWeb.RegistrationControllerTest do
       assert %{"data" => items} = json_response(conn, 200)
 
       assert Enum.any?(items, fn item ->
-               item["id"] == registration_item.id and item["buyer_id"] == buyer.id and
+               item["id"] == registration_item.id and item["member_id"] == member.id and
                  item["product"]["id"] == product.id
              end)
     end
 
-    test "buyer can delete own registration item", %{conn: conn} do
-      buyer = create_user!("buyer")
+    test "member can delete own registration item", %{conn: conn} do
+      member = create_user!("member")
       seller = create_user!("seller")
       product = create_product!(seller.id)
 
       assert {:ok, registration_item} =
-               Orders.add_to_registration(%{buyer_id: buyer.id, product_id: product.id})
+               Orders.add_to_registration(%{member_id: member.id, product_id: product.id})
 
       conn =
         conn
-        |> put_user_auth(buyer)
+        |> put_user_auth(member)
         |> delete("/api/registration/#{registration_item.id}")
 
       assert response(conn, 204)
       assert is_nil(Orders.get_registration_item(registration_item.id))
     end
 
-    test "buyer cannot delete someone else's registration item", %{conn: conn} do
-      buyer1 = create_user!("buyer")
-      buyer2 = create_user!("buyer")
+    test "member cannot delete someone else's registration item", %{conn: conn} do
+      member1 = create_user!("member")
+      member2 = create_user!("member")
       seller = create_user!("seller")
       product = create_product!(seller.id)
 
       assert {:ok, registration_item} =
-               Orders.add_to_registration(%{buyer_id: buyer1.id, product_id: product.id})
+               Orders.add_to_registration(%{member_id: member1.id, product_id: product.id})
 
       conn =
         conn
-        |> put_user_auth(buyer2)
+        |> put_user_auth(member2)
         |> delete("/api/registration/#{registration_item.id}")
 
       assert %{"error" => "not_owner"} = json_response(conn, 403)
@@ -120,12 +120,12 @@ defmodule MilkywayApiWeb.RegistrationControllerTest do
 
     test "admin can delete any registration item", %{conn: conn} do
       admin = create_user!("admin")
-      buyer = create_user!("buyer")
+      member = create_user!("member")
       seller = create_user!("seller")
       product = create_product!(seller.id)
 
       assert {:ok, registration_item} =
-               Orders.add_to_registration(%{buyer_id: buyer.id, product_id: product.id})
+               Orders.add_to_registration(%{member_id: member.id, product_id: product.id})
 
       conn =
         conn
@@ -137,28 +137,28 @@ defmodule MilkywayApiWeb.RegistrationControllerTest do
     end
 
     test "seller cannot delete registration item", %{conn: conn} do
-      buyer = create_user!("buyer")
+      member = create_user!("member")
       seller = create_user!("seller")
       product = create_product!(seller.id)
 
       assert {:ok, registration_item} =
-               Orders.add_to_registration(%{buyer_id: buyer.id, product_id: product.id})
+               Orders.add_to_registration(%{member_id: member.id, product_id: product.id})
 
       conn =
         conn
         |> put_user_auth(seller)
         |> delete("/api/registration/#{registration_item.id}")
 
-      assert %{"error" => "buyer_only"} = json_response(conn, 403)
+      assert %{"error" => "member_only"} = json_response(conn, 403)
     end
 
     test "unauthenticated user cannot delete registration item", %{conn: conn} do
-      buyer = create_user!("buyer")
+      member = create_user!("member")
       seller = create_user!("seller")
       product = create_product!(seller.id)
 
       assert {:ok, registration_item} =
-               Orders.add_to_registration(%{buyer_id: buyer.id, product_id: product.id})
+               Orders.add_to_registration(%{member_id: member.id, product_id: product.id})
 
       conn = delete(conn, "/api/registration/#{registration_item.id}")
 
@@ -166,36 +166,36 @@ defmodule MilkywayApiWeb.RegistrationControllerTest do
     end
 
     test "delete non-existent registration item returns 404", %{conn: conn} do
-      buyer = create_user!("buyer")
+      member = create_user!("member")
 
       conn =
         conn
-        |> put_user_auth(buyer)
+        |> put_user_auth(member)
         |> delete("/api/registration/9999")
 
       assert %{"error" => "not_found"} = json_response(conn, 404)
     end
   end
 
-  describe "product buyers" do
-    test "seller owner can list buyers for product", %{conn: conn} do
+  describe "product members" do
+    test "seller owner can list members for product", %{conn: conn} do
       seller = create_user!("seller")
-      buyer = create_user!("buyer")
+      member = create_user!("member")
       product = create_product!(seller.id)
 
       assert {:ok, _registration_item} =
-               Orders.add_to_registration(%{buyer_id: buyer.id, product_id: product.id})
+               Orders.add_to_registration(%{member_id: member.id, product_id: product.id})
 
       conn =
         conn
         |> put_user_auth(seller)
-        |> get("/api/products/#{product.id}/buyers")
+        |> get("/api/products/#{product.id}/members")
 
-      assert %{"data" => buyers} = json_response(conn, 200)
-      assert Enum.any?(buyers, fn listed_buyer -> listed_buyer["id"] == buyer.id end)
+      assert %{"data" => members} = json_response(conn, 200)
+      assert Enum.any?(members, fn listed_member -> listed_member["id"] == member.id end)
     end
 
-    test "non-owner seller cannot list buyers", %{conn: conn} do
+    test "non-owner seller cannot list members", %{conn: conn} do
       owner_seller = create_user!("seller")
       another_seller = create_user!("seller")
       product = create_product!(owner_seller.id)
@@ -203,7 +203,7 @@ defmodule MilkywayApiWeb.RegistrationControllerTest do
       conn =
         conn
         |> put_user_auth(another_seller)
-        |> get("/api/products/#{product.id}/buyers")
+        |> get("/api/products/#{product.id}/members")
 
       assert %{"error" => "not_owner"} = json_response(conn, 403)
     end

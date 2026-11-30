@@ -54,7 +54,7 @@ defmodule MilkywayApiWeb.ProductController do
     }
   }
 
-  @buyers_response %Schema{
+  @members_response %Schema{
     type: :object,
     properties: %{data: %Schema{type: :array, items: @user_schema}}
   }
@@ -257,31 +257,31 @@ defmodule MilkywayApiWeb.ProductController do
     end
   end
 
-  operation(:buyers,
-    summary: "List product buyers",
+  operation(:members,
+    summary: "List product members",
     description:
       "List users who have this product in their basket. Requires seller or admin role and ownership, unless admin.",
     tags: ["Products"],
     security: @security,
     parameters: @id_param,
     responses: [
-      ok: {"Buyers list", "application/json", @buyers_response},
+      ok: {"Members list", "application/json", @members_response},
       unauthorized: @unauthorized,
       forbidden: @forbidden,
       not_found: @not_found
     ]
   )
 
-  def buyers(conn, %{"id" => id}) do
+  def members(conn, %{"id" => id}) do
     user = conn.assigns[:current_user]
 
     with {:ok, user} <- require_auth(user),
          :ok <- require_seller(user),
          product <- Catalog.get_product!(id),
          :ok <- require_owner(user, product) do
-      buyers = Orders.list_buyers_for_product(product.id)
+      members = Orders.list_members_for_product(product.id)
 
-      json(conn, %{data: Enum.map(buyers, &serialize_user/1)})
+      json(conn, %{data: Enum.map(members, &serialize_user/1)})
     else
       {:error, status, message} ->
         conn

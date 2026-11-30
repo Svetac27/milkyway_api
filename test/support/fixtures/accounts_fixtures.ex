@@ -13,7 +13,7 @@ defmodule MilkywayApi.AccountsFixtures do
       |> Enum.into(%{
         email: "user-#{System.unique_integer([:positive])}@example.com",
         password: "password123",
-        role: "buyer"
+        role: "member"
       })
       |> MilkywayApi.Accounts.create_user()
 

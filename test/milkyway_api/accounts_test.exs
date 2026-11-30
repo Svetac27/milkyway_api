@@ -56,13 +56,13 @@ defmodule MilkywayApi.AccountsTest do
       user = user_fixture()
 
       update_attrs = %{
-        role: "buyer",
+        role: "member",
         email: "user-#{System.unique_integer([:positive])}@example.com",
         password: "password123"
       }
 
       assert {:ok, %User{} = user} = Accounts.update_user(user, update_attrs)
-      assert user.role == "buyer"
+      assert user.role == "member"
       assert user.email == update_attrs.email
       assert is_binary(user.hashed_password)
     end

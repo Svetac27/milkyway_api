@@ -6,12 +6,12 @@ defmodule MilkywayApi.Accounts.User do
     field :email, :string
     field :password, :string, virtual: true
     field :hashed_password, :string
-    field :role, :string, default: "buyer"
+    field :role, :string, default: "member"
 
     timestamps(type: :utc_datetime)
   end
 
-  @roles ["buyer", "seller", "admin"]
+  @roles ["member", "seller", "admin"]
 
   @doc false
   def changeset(user, attrs) do
@@ -28,7 +28,7 @@ defmodule MilkywayApi.Accounts.User do
 
   defp put_default_role(changeset) do
     case get_field(changeset, :role) do
-      nil -> put_change(changeset, :role, "buyer")
+      nil -> put_change(changeset, :role, "member")
       _ -> changeset
     end
   end
