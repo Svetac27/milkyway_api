@@ -122,22 +122,116 @@ defmodule MilkywayApi.Orders do
   end
 
   @doc """
-  Returns member basket items with products preloaded.
+  Returns member basket items with products preloaded, with optional filtering and sorting.
+
+  Supported filters:
+  - closed: boolean filter
+  - order: field to order by (e.g., "inserted_at")
+  - desc: comma-separated list of fields to sort in descending order
   """
-  def list_registrator_for_member(member_id) do
+  def list_registrator_for_member(member_id, filters \\ %{}) do
     RegistrationItem
     |> where([registration_item], registration_item.member_id == ^member_id)
+    |> apply_filters(filters)
     |> preload([:product, :member])
     |> Repo.all()
   end
 
   @doc """
-  Returns all basket items with their products preloaded.
+  Returns all basket items with their products preloaded, with optional filtering and sorting.
+
+  Supported filters:
+  - closed: boolean filter
+  - order: field to order by (e.g., "inserted_at")
+  - desc: comma-separated list of fields to sort in descending order
   """
-  def list_registrator do
+  def list_registrator(filters \\ %{}) do
     RegistrationItem
+    |> apply_filters(filters)
     |> preload([:product, :member])
     |> Repo.all()
+  end
+
+  defp apply_filters(query, filters) do
+    query
+    |> apply_closed_filter(Map.get(filters, :closed))
+    |> apply_order_filter(Map.get(filters, :order))
+    |> apply_desc_filters(Map.get(filters, :desc))
+  end
+
+  defp apply_closed_filter(query, nil), do: query
+
+  defp apply_closed_filter(query, closed_value) when is_binary(closed_value) do
+    closed =
+      case String.downcase(closed_value) do
+        "true" -> true
+        "false" -> false
+        _ -> nil
+      end
+
+    if is_nil(closed), do: query, else: where(query, [r], r.closed == ^closed)
+  end
+
+  defp apply_closed_filter(query, closed) when is_boolean(closed) do
+    where(query, [r], r.closed == ^closed)
+  end
+
+  defp apply_closed_filter(query, _), do: query
+
+  defp apply_order_filter(query, nil), do: query
+
+  defp apply_order_filter(query, order_field) when is_binary(order_field) do
+    case String.downcase(order_field) do
+      "inserted_at" -> order_by(query, [r], asc: r.inserted_at)
+      "updated_at" -> order_by(query, [r], asc: r.updated_at)
+      "id" -> order_by(query, [r], asc: r.id)
+      "closed" -> order_by(query, [r], asc: r.closed)
+      _ -> query
+    end
+  end
+
+  defp apply_order_filter(query, _), do: query
+
+  defp apply_desc_filters(query, nil), do: query
+
+  defp apply_desc_filters(query, desc_fields) when is_binary(desc_fields) do
+    desc_list =
+      desc_fields
+      |> String.split(",")
+      |> Enum.map(&String.trim/1)
+      |> Enum.map(&String.downcase/1)
+
+    # Build query with joins if needed and apply ordering
+    query_with_joins = ensure_joins_for_fields(query, desc_list)
+    Enum.reduce(desc_list, query_with_joins, &apply_single_desc_field/2)
+  end
+
+  defp apply_desc_filters(query, _), do: query
+
+  defp ensure_joins_for_fields(query, fields) do
+    needs_product = Enum.any?(fields, &String.starts_with?(&1, "product."))
+    needs_member = Enum.any?(fields, &String.starts_with?(&1, "member."))
+
+    query
+    |> then(fn q ->
+      if needs_product, do: join(q, :left, [r], p in assoc(r, :product)), else: q
+    end)
+    |> then(fn q -> if needs_member, do: join(q, :left, [r], m in assoc(r, :member)), else: q end)
+  end
+
+  defp apply_single_desc_field(field, query) do
+    case field do
+      "inserted_at" -> order_by(query, [r], desc: r.inserted_at)
+      "updated_at" -> order_by(query, [r], desc: r.updated_at)
+      "id" -> order_by(query, [r], desc: r.id)
+      "closed" -> order_by(query, [r], desc: r.closed)
+      "product.title" -> order_by(query, [r, p], desc: p.title)
+      "product.price" -> order_by(query, [r, p], desc: p.price)
+      "member.last_name" -> order_by(query, [r, _p, m], desc: m.last_name)
+      "member.name" -> order_by(query, [r, _p, m], desc: m.name)
+      "member.email" -> order_by(query, [r, _p, m], desc: m.email)
+      _ -> query
+    end
   end
 
   @doc """

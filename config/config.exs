@@ -22,24 +22,21 @@ config :milkyway_api, MilkywayApiWeb.Endpoint,
   pubsub_server: MilkywayApi.PubSub,
   live_view: [signing_salt: "JNBL1Kb0"]
 
-
 config :milkyway_api, Oban,
   repo: MilkywayApi.Repo,
   queues: [default: 5],
-  cron: [
-    crontab: [
-      {"*/30 * * * *", MilkywayApi.Workers.DailyJob}
-    ]
+  plugins: [
+    {Oban.Plugins.Cron, crontab: [{"*/30 * * * *", MilkywayApi.Workers.DailyJob}]}
   ]
-  # OBAN CRON SCHEDULES
-  #   Schedule	Runs
-  #   "0 6 * * *"	Daily at 06:00
-  #   "0 0 * * *"	Daily at midnight
-  #   "*/30 * * * *"	Every 30 minutes
-  #   "0 9 * * 1"	Mondays at 09:00
 
+# OBAN CRON SCHEDULES
+#   Schedule	Runs
+#   "0 6 * * *"	Daily at 06:00
+#   "0 0 * * *"	Daily at midnight
+#   "*/30 * * * *"	Every 30 minutes
+#   "0 9 * * 1"	Mondays at 09:00
 
-  # Configure the mailer
+# Configure the mailer
 #
 # By default it uses the "Local" adapter which stores the emails
 # locally. You can see the emails in your browser, at "/dev/mailbox".

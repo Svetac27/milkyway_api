@@ -41,7 +41,9 @@ defmodule MilkywayApiWeb.RegistrationController do
         }
       },
       type: %Schema{type: :string},
-      closed: %Schema{type: :boolean}
+      closed: %Schema{type: :boolean},
+      inserted_at: %Schema{type: :string, format: :"date-time"},
+      updated_at: %Schema{type: :string, format: :"date-time"}
     }
   }
 
@@ -88,7 +90,26 @@ defmodule MilkywayApiWeb.RegistrationController do
       "Get registration items. Admins see all or filter by member_id. Members must provide member_id.",
     security: @security,
     parameters: [
-      member_id: [in: :query, type: :integer, required: false, description: "Member ID"]
+      member_id: [in: :query, type: :integer, required: false, description: "Member ID"],
+      order: [
+        in: :query,
+        type: :string,
+        required: false,
+        description: "Order by field (inserted_at, updated_at, id, closed)"
+      ],
+      closed: [
+        in: :query,
+        type: :boolean,
+        required: false,
+        description: "Filter by closed status"
+      ],
+      desc: [
+        in: :query,
+        type: :string,
+        required: false,
+        description:
+          "Comma-separated fields to sort descending (e.g., inserted_at,product.title,member.last_name)"
+      ]
     ],
     responses: [
       ok: {"Registration items list", "application/json", @registration_response},
@@ -137,10 +158,12 @@ defmodule MilkywayApiWeb.RegistrationController do
     with {:ok, user} <- require_auth(user),
          :ok <- require_member(user),
          {:ok, member_id} <- resolve_index_member_id(user, params) do
+      filters = extract_filters(params)
+
       registration =
         if is_nil(member_id),
-          do: Orders.list_registrator(),
-          else: Orders.list_registrator_for_member(member_id)
+          do: Orders.list_registrator(filters),
+          else: Orders.list_registrator_for_member(member_id, filters)
 
       json(conn, %{data: Enum.map(registration, &serialize_registration_item/1)})
     else
@@ -227,7 +250,9 @@ defmodule MilkywayApiWeb.RegistrationController do
       member: item.member,
       product: item.product,
       type: item.type,
-      closed: item.closed
+      closed: item.closed,
+      inserted_at: item.inserted_at,
+      updated_at: item.updated_at
     }
   end
 
@@ -269,4 +294,14 @@ defmodule MilkywayApiWeb.RegistrationController do
   end
 
   defp resolve_member(_user, _params), do: {:error, :unprocessable_entity, "member_id_required"}
+
+  defp extract_filters(params) do
+    %{}
+    |> add_filter(:closed, Map.get(params, "closed"))
+    |> add_filter(:order, Map.get(params, "order"))
+    |> add_filter(:desc, Map.get(params, "desc"))
+  end
+
+  defp add_filter(filters, _key, nil), do: filters
+  defp add_filter(filters, key, value), do: Map.put(filters, key, value)
 end

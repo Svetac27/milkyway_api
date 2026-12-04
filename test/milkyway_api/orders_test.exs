@@ -92,7 +92,9 @@ defmodule MilkywayApi.OrdersTest do
                  product_id: basket_item.product_id,
                  member_id: basket_item.member_id,
                  type: basket_item.type,
-                 closed: basket_item.closed
+                 closed: basket_item.closed,
+                 inserted_at: basket_item.inserted_at,
+                 updated_at: basket_item.updated_at
                })
     end
 
@@ -105,7 +107,9 @@ defmodule MilkywayApi.OrdersTest do
                  product_id: product.id,
                  member_id: member.id,
                  type: "some type",
-                 closed: false
+                 closed: false,
+                 inserted_at: NaiveDateTime.utc_now(),
+                 updated_at: NaiveDateTime.utc_now()
                })
 
       products = Orders.list_basket_products_for_member(member.id)
@@ -121,7 +125,9 @@ defmodule MilkywayApi.OrdersTest do
                  product_id: product.id,
                  member_id: member.id,
                  type: "some type",
-                 closed: false
+                 closed: false,
+                 inserted_at: NaiveDateTime.utc_now(),
+                 updated_at: NaiveDateTime.utc_now()
                })
 
       members = Orders.list_members_for_product(product.id)
