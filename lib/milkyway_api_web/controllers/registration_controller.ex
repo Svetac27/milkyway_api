@@ -103,6 +103,13 @@ defmodule MilkywayApiWeb.RegistrationController do
         required: false,
         description: "Filter by closed status"
       ],
+      asc: [
+        in: :query,
+        type: :string,
+        required: false,
+        description:
+          "Comma-separated fields to sort ascending (e.g., inserted_at,product.title,member.last_name)"
+      ],
       desc: [
         in: :query,
         type: :string,
@@ -299,6 +306,7 @@ defmodule MilkywayApiWeb.RegistrationController do
     %{}
     |> add_filter(:closed, Map.get(params, "closed"))
     |> add_filter(:order, Map.get(params, "order"))
+    |> add_filter(:asc, Map.get(params, "asc"))
     |> add_filter(:desc, Map.get(params, "desc"))
   end
 

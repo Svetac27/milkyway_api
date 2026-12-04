@@ -156,6 +156,7 @@ defmodule MilkywayApi.Orders do
     query
     |> apply_closed_filter(Map.get(filters, :closed))
     |> apply_order_filter(Map.get(filters, :order))
+    |> apply_asc_filters(Map.get(filters, :asc))
     |> apply_desc_filters(Map.get(filters, :desc))
   end
 
@@ -192,6 +193,63 @@ defmodule MilkywayApi.Orders do
 
   defp apply_order_filter(query, _), do: query
 
+  defp apply_asc_filters(query, nil), do: query
+
+  defp apply_asc_filters(query, asc_fields) when is_binary(asc_fields) do
+    asc_list =
+      asc_fields
+      |> String.split(",")
+      |> Enum.map(&String.trim/1)
+      |> Enum.map(&String.downcase/1)
+
+    query_with_joins = ensure_joins_for_fields(query, asc_list)
+    Enum.reduce(asc_list, query_with_joins, &apply_single_asc_field/2)
+  end
+
+  defp apply_asc_filters(query, _), do: query
+
+  defp apply_single_asc_field(field, query) do
+    case field do
+      "inserted_at" -> order_by(query, [r], asc: r.inserted_at)
+      "updated_at" -> order_by(query, [r], asc: r.updated_at)
+      "id" -> order_by(query, [r], asc: r.id)
+      "closed" -> order_by(query, [r], asc: r.closed)
+      "product.title" -> order_by(query, [r, p], asc: p.title)
+      "product.price" -> order_by(query, [r, p], asc: p.price)
+      "member.last_name" -> apply_member_field_order(query, :asc, :last_name)
+      "member.name" -> apply_member_field_order(query, :asc, :name)
+      "member.email" -> apply_member_field_order(query, :asc, :email)
+      _ -> query
+    end
+  end
+
+  defp apply_member_field_order(query, direction, field_name) do
+    # Determine binding based on number of joins (0 = no joins, 1 = member only, 2+ = product + member)
+    join_count = Enum.count(query.joins)
+
+    if join_count >= 2 do
+      # Product and member both joined
+      case {direction, field_name} do
+        {:asc, :last_name} -> order_by(query, [r, p, m], asc: m.last_name)
+        {:asc, :name} -> order_by(query, [r, p, m], asc: m.name)
+        {:asc, :email} -> order_by(query, [r, p, m], asc: m.email)
+        {:desc, :last_name} -> order_by(query, [r, p, m], desc: m.last_name)
+        {:desc, :name} -> order_by(query, [r, p, m], desc: m.name)
+        {:desc, :email} -> order_by(query, [r, p, m], desc: m.email)
+      end
+    else
+      # Only member joined
+      case {direction, field_name} do
+        {:asc, :last_name} -> order_by(query, [r, m], asc: m.last_name)
+        {:asc, :name} -> order_by(query, [r, m], asc: m.name)
+        {:asc, :email} -> order_by(query, [r, m], asc: m.email)
+        {:desc, :last_name} -> order_by(query, [r, m], desc: m.last_name)
+        {:desc, :name} -> order_by(query, [r, m], desc: m.name)
+        {:desc, :email} -> order_by(query, [r, m], desc: m.email)
+      end
+    end
+  end
+
   defp apply_desc_filters(query, nil), do: query
 
   defp apply_desc_filters(query, desc_fields) when is_binary(desc_fields) do
@@ -216,7 +274,18 @@ defmodule MilkywayApi.Orders do
     |> then(fn q ->
       if needs_product, do: join(q, :left, [r], p in assoc(r, :product)), else: q
     end)
-    |> then(fn q -> if needs_member, do: join(q, :left, [r], m in assoc(r, :member)), else: q end)
+    |> then(fn q ->
+      if needs_member do
+        # Correctly bind based on whether product was joined
+        if needs_product do
+          join(q, :left, [r, p], m in assoc(r, :member))
+        else
+          join(q, :left, [r], m in assoc(r, :member))
+        end
+      else
+        q
+      end
+    end)
   end
 
   defp apply_single_desc_field(field, query) do
@@ -227,9 +296,9 @@ defmodule MilkywayApi.Orders do
       "closed" -> order_by(query, [r], desc: r.closed)
       "product.title" -> order_by(query, [r, p], desc: p.title)
       "product.price" -> order_by(query, [r, p], desc: p.price)
-      "member.last_name" -> order_by(query, [r, _p, m], desc: m.last_name)
-      "member.name" -> order_by(query, [r, _p, m], desc: m.name)
-      "member.email" -> order_by(query, [r, _p, m], desc: m.email)
+      "member.last_name" -> apply_member_field_order(query, :desc, :last_name)
+      "member.name" -> apply_member_field_order(query, :desc, :name)
+      "member.email" -> apply_member_field_order(query, :desc, :email)
       _ -> query
     end
   end
